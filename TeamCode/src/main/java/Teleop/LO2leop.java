@@ -94,25 +94,10 @@ public class LO2leop extends OpMode{
   }
 
   double calculateShotVelocity(double distanceToTarget) {
-    //Defining the variables for the equation
-    double g = -9.8;
-    double y = 1.4478; //meters
-
-    List<Double> possibleVelocities = new ArrayList<>();
-    List<Double> possibleAngles = new ArrayList<>();
-
-    for (double angle = 0; angle <= 15.5; angle += 0.5) {
-
-      double possibility = (Math.sqrt((g * Math.pow(distanceToTarget, 2)) / (2 * Math.pow((Math.cos(angle)), 2) * (y - distanceToTarget * Math.tan(angle)))));
-
-      if (possibility < 29.84513) {
-        possibleVelocities.add(possibility);
-        possibleAngles.add(angle);
-      }
-    }
-
-    theAngle = possibleAngles.get(Collections.min(possibleVelocities).intValue());
-    return Collections.min(possibleVelocities);
+      //Defining the variables for the equation
+      double g = -9.8;
+      double y = 1.4478; //meters
+      return (Math.sqrt((g * Math.pow(distanceToTarget, 2)) / (2 * Math.pow((Math.cos(30)), 2) * (y - distanceToTarget * Math.tan(30)))));
   }
 
   public void driveOmni(double y, double rx, double x) {
@@ -162,7 +147,7 @@ public class LO2leop extends OpMode{
       } else {
         if (gamepad2.a) {
           //1.76 m/s
-          outtakeMotor.setVelocity(1100);
+          outtakeMotor.setVelocity(1150);
         } else if (gamepad2.b) {
           //2 m/s
           outtakeMotor.setVelocity(1300);
