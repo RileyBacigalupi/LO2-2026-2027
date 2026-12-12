@@ -25,7 +25,7 @@ public class LO2leop extends OpMode{
   private static final boolean useWebcam = true;
   Limelight3A limelight3A;
   double theAngle;
-  boolean autoAiming  = false;
+  boolean autoAiming  = true;
   
   @Override
   public void init() {
@@ -64,7 +64,7 @@ public class LO2leop extends OpMode{
 
   //Triggers on robot startup
   public void start() {
-    limelight3A.pipelineSwitch(2);
+    limelight3A.pipelineSwitch(3);
     limelight3A.start();
   }
 
@@ -84,10 +84,10 @@ public class LO2leop extends OpMode{
 
   static double distanceToTarget(double targetY) {
     double LMAD; //Amount of degrees limelight is from being perfectly straight
-    double limelightHeight = 10; //10 is a placeholder
+    double limelightHeight = 0.419; //meters
     double targetHeight;
 
-    LMAD = 10;
+    LMAD = 35;
     targetHeight = 1.4478;
 
     return (targetHeight - limelightHeight) / Math.tan(targetY + LMAD);
@@ -96,8 +96,10 @@ public class LO2leop extends OpMode{
   double calculateShotVelocity(double distanceToTarget) {
       //Defining the variables for the equation
       double g = -9.8;
-      double y = 1.4478; //meters
-      return (Math.sqrt((g * Math.pow(distanceToTarget, 2)) / (2 * Math.pow((Math.cos(30)), 2) * (y - distanceToTarget * Math.tan(30)))));
+      double y = 1.511; //meters
+      double angle = 15.5;
+      double velocity = Math.sqrt((g * Math.pow(distanceToTarget, 2)) / (2 * Math.pow(Math.cos(angle), 2) * (distanceToTarget * Math.tan(angle - y))));
+      return velocity * (60 / (2 * Math.PI));
   }
 
   public void driveOmni(double y, double rx, double x) {
@@ -130,10 +132,10 @@ public class LO2leop extends OpMode{
        targetY = llResult.getTy();
        targetA = llResult.getTa();
 
-       velocity = calculateShotVelocity(distanceToTarget(targetY));
+       telemetry.addData("x", targetX);
+       telemetry.addData("y", targetY);
 
-       //Turns m/s into RPM
-       velocity = (velocity * 60) / (Math.PI * 0.95);
+       velocity = calculateShotVelocity(distanceToTarget(targetY));
      }
 
     //Determines the inputs of the gamepad
@@ -175,14 +177,14 @@ public class LO2leop extends OpMode{
     } else {
       outtakeRotateMotor.setPower(0);
     }
-    if (targetX < 0) {
+    /*if (targetX < 0) {
       outtakeRotateMotor.setPower(1);
     }
     else if (targetX > 0) {
       outtakeRotateMotor.setPower(-1);
     } else {
       outtakeRotateMotor.setPower(0);
-    }
+    }*/
     driveOmni(y, rx, x);
     telemetry.addLine("AutoAiming is: " + autoAiming);
    }
