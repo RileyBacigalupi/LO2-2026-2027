@@ -24,8 +24,8 @@ public class LO2leop extends OpMode{
   private DcMotorEx frontLeftWheel, frontRightWheel, backLeftWheel, backRightWheel, intakeMotor, outtakeMotor, wheelMotor, outtakeRotateMotor;
   private static final boolean useWebcam = true;
   Limelight3A limelight3A;
-  double theAngle;
   boolean autoAiming  = true;
+  double angle = 55.5 * 0.017; //0.017 is degrees to radians
   
   @Override
   public void init() {
@@ -96,10 +96,38 @@ public class LO2leop extends OpMode{
   double calculateShotVelocity(double distanceToTarget) {
       //Defining the variables for the equation
       double g = -9.8; //Force of gravity
-      double y = 1.511; //Height of target in meters
-      double angle = 15.5 * 0.017; //0.017 is degrees to radians
-      double velocity = Math.sqrt((g * Math.pow(distanceToTarget, 2)) / (2 * Math.pow(Math.cos(angle), 2) * (distanceToTarget * Math.tan(angle - y))));
-      return velocity * (60 / (2 * Math.PI));
+      double y = 1.447; //Height of target in meters
+      ArrayList<Double> possibleVelocities = new ArrayList<>();
+
+      double numerator = g * Math.pow(distanceToTarget, 2);
+      double denominator = 2 * Math.pow(Math.cos(angle), 2) * (distanceToTarget * Math.tan(angle) - y);
+
+      double div = numerator / denominator;
+      double calcV = Math.sqrt(div);
+
+      for (int i = -2; i <= 2; i += 1) {
+        double changeInV = i * 0.2;
+
+        double possibility = calcV + changeInV;
+
+        if (possibility < 29.8513 && checkScores(possibility, distanceToTarget)) {
+          possibleVelocities.add(possibility);
+        }
+      }
+      double minV = Integer.MAX_VALUE;
+      for (Double num : possibleVelocities) {
+        minV = Math.min(minV, num);
+      }
+      return minV;
+  }
+
+  public double calcHeight(double x, double v) {
+    return v * Math.sin(angle) * ( x / (v * Math.cos(angle))) - 0.5 * -9.8 * Math.pow((x / (v * Math.cos(angle))), 2);
+  }
+
+  public boolean checkScores(double velocity, double distance) {
+    double willWork = calcHeight(distance - 0.15, velocity);
+    return  willWork > 1.35 && willWork < 1.7;
   }
 
   public void driveOmni(double y, double rx, double x) {
@@ -157,6 +185,9 @@ public class LO2leop extends OpMode{
       }
     } else {
       outtakeMotor.setPower(0);
+    }
+    if (gamepad2.xWasReleased()) {
+      autoAiming =! autoAiming;
     }
     if (gamepad1.right_bumper) {
       intakeMotor.setPower(1);
