@@ -163,7 +163,7 @@ public class LO2leop extends OpMode{
        telemetry.addData("x", targetX);
        telemetry.addData("y", targetY);
 
-       velocity = calculateShotVelocity(distanceToTarget(targetY));
+       velocity = calculateShotVelocity(distanceToTarget(targetY)) * 60;
      }
 
     //Determines the inputs of the gamepad
