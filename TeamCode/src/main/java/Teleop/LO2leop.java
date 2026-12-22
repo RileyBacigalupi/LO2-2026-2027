@@ -84,10 +84,10 @@ public class LO2leop extends OpMode{
 
   static double distanceToTarget(double targetY) {
     double LMAD; //Amount of degrees limelight is from being perfectly straight
-    double limelightHeight = 0.419; //meters
+    double limelightHeight = 0.419; //In meters
     double targetHeight;
 
-    LMAD = 35;
+    LMAD = 35 * 0.017;
     targetHeight = 1.4478;
 
     return (targetHeight - limelightHeight) / Math.tan(targetY + LMAD);
@@ -95,9 +95,9 @@ public class LO2leop extends OpMode{
 
   double calculateShotVelocity(double distanceToTarget) {
       //Defining the variables for the equation
-      double g = -9.8;
-      double y = 1.511; //meters
-      double angle = 15.5;
+      double g = -9.8; //Force of gravity
+      double y = 1.511; //Height of target in meters
+      double angle = 15.5 * 0.017; //0.017 is degrees to radians
       double velocity = Math.sqrt((g * Math.pow(distanceToTarget, 2)) / (2 * Math.pow(Math.cos(angle), 2) * (distanceToTarget * Math.tan(angle - y))));
       return velocity * (60 / (2 * Math.PI));
   }
