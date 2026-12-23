@@ -196,7 +196,9 @@ public class LO2leop extends OpMode{
     }
     if (gamepad1.left_bumper) {
       wheelMotor.setPower(1);
-    } else if (gamepad1.x){
+    } else if (gamepad1.right_bumper) {
+      wheelMotor.setPower(0.4);
+    } else if (gamepad1.x) {
       wheelMotor.setPower(-1);
     } else {
       wheelMotor.setPower(0);
